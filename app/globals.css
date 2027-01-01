@@ -526,7 +526,6 @@ nav svg {
     bottom: calc(var(--bottom-bar) + 2.6%);
   }
   main .world {
-    height: 100dvh;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   main .hud {
@@ -949,6 +948,16 @@ section p,
 .brief h3 {
   font: clamp(34px, 3.4vw, 62px)/1 "Jersey 10";
   margin: 9px 0;
+}
+.step-copy {
+  display: grid;
+}
+.step-copy > div {
+  grid-area: 1 / 1;
+}
+.step-copy [aria-hidden="true"] {
+  pointer-events: none;
+  user-select: none;
 }
 .brief p {
   min-height: 4.65em;
@@ -1379,7 +1388,7 @@ section p,
 
 .credits {
   text-align: center;
-  padding: clamp(64px, 6vw, 112px) 6vw clamp(48px, 4vw, 82px);
+  padding: clamp(72px, 7vw, 128px) 6vw clamp(130px, 11vw, 210px);
   background: #0a101b;
 }
 .credits::before {
@@ -1426,7 +1435,7 @@ section p,
   grid-template-columns: 1fr 1fr;
   max-width: 1260px;
   gap: 9vw;
-  margin: clamp(50px, 5vw, 88px) auto 16px;
+  margin: clamp(72px, 7vw, 120px) auto 0;
 }
 .player {
   --color: var(--amber);
@@ -1461,17 +1470,19 @@ section p,
 }
 .player h3 {
   font: clamp(36px, 3.65vw, 66px)/0.94 "Jersey 10";
-  margin: 10px 0 0;
+  margin: 18px 0 0;
   text-shadow: 0 4px #090f1c;
 }
 footer {
+  --footer-inset: 8%;
   overflow-x: clip;
   background: #080e1b;
 }
 .footer-line {
   border-top: 2px solid #253045;
-  padding: clamp(28px, 3vw, 50px) 0;
-  margin-inline: 5%;
+  padding: clamp(48px, 4.5vw, 80px) 0 clamp(100px, 9vw, 170px);
+  margin-inline: var(--footer-inset);
+  gap: 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1493,24 +1504,29 @@ footer {
 }
 .footer-mark {
   position: relative;
-  width: 96%;
-  margin: auto;
+  margin-inline: var(--footer-inset);
+}
+.footer-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12%;
+  pointer-events: none;
+  background:
+    linear-gradient(transparent 65%, #050811 100%),
+    radial-gradient(ellipse 48% 48% at 50% 81%, #ffdc761c, #ff681c18 48%, transparent 100%);
 }
 .logo-crop {
   position: relative;
-  aspect-ratio: 75/18.5;
+  aspect-ratio: 75/20;
   overflow: hidden;
-}
-.logo-crop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent 55%, #090b1626 71%, #080c19a8 92%, #060915ed 100%);
+  mask-image: linear-gradient(#000 52%, #000e 67%, #0009 82%, transparent 100%);
 }
 .footer-mark svg {
   display: block;
   width: 100%;
+}
+[data-offscreen] :is(.figure, .shot i, .launch > svg, .sprite, .board b, .board i, .instructions button span) {
+  animation-play-state: paused;
 }
 @media (max-width: 1000px) {
   .credits {
@@ -1522,7 +1538,7 @@ footer {
 }
 @media (max-width: 800px) {
   .credits {
-    padding: 58px 6vw 40px;
+    padding: 68px 7vw 112px;
   }
   .credits::before {
     background:
@@ -1534,8 +1550,8 @@ footer {
   }
   .players {
     grid-template-columns: 1fr;
-    gap: 28px;
-    margin: 40px auto 8px;
+    gap: 64px;
+    margin: 64px auto 0;
     max-width: 500px;
   }
   .player-meter i {
@@ -1543,11 +1559,10 @@ footer {
   }
   .player h3 {
     font-size: clamp(30px, 8vw, 44px);
-    margin: 6px 0 0;
+    margin-top: 12px;
   }
   .footer-line {
-    padding: 18px 0;
-    margin-inline: 6%;
+    padding: 40px 0 76px;
   }
   .footer-line a,
   .footer-line small {
@@ -1555,9 +1570,6 @@ footer {
       700 clamp(12px, 3.4vw, 16px) "Space Grotesk",
       sans-serif;
     gap: 5px;
-  }
-  .footer-mark {
-    width: 99%;
   }
 }
 

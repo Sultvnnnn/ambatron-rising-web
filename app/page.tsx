@@ -26,6 +26,8 @@ import {
   MotionConfig,
   useReducedMotion,
   useScroll,
+  useInView,
+  useMotionValueEvent,
   useTransform,
 } from "motion/react";
 import Title from "./title";
@@ -158,28 +160,31 @@ const formation = [
 ];
 
 function Embers() {
+  const layer = useRef<HTMLDivElement>(null);
+  const nearby = useInView(layer, { margin: "300px 0px" });
   return (
-    <div className="embers" aria-hidden>
-      {Array.from({ length: 24 }, (_, i) => (
-        <motion.i
-          key={i}
-          style={{
-            left: ((i * 37) % 100) + "%",
-            bottom: ((i * 19) % 64) + "%",
-          }}
-          animate={{
-            y: [0, -140 - i * 6],
-            x: [0, 30 + i * 2],
-            opacity: [0, 0.95, 0],
-          }}
-          transition={{
-            duration: 3 + (i % 5),
-            repeat: Infinity,
-            delay: -(i % 7),
-            ease: "linear",
-          }}
-        />
-      ))}
+    <div ref={layer} className="embers" aria-hidden>
+      {nearby &&
+        Array.from({ length: 24 }, (_, i) => (
+          <motion.i
+            key={i}
+            style={{
+              left: ((i * 37) % 100) + "%",
+              bottom: ((i * 19) % 64) + "%",
+            }}
+            animate={{
+              y: [0, -140 - i * 6],
+              x: [0, 30 + i * 2],
+              opacity: [0, 0.95, 0],
+            }}
+            transition={{
+              duration: 3 + (i % 5),
+              repeat: Infinity,
+              delay: -(i % 7),
+              ease: "linear",
+            }}
+          />
+        ))}
     </div>
   );
 }
@@ -317,10 +322,92 @@ function Gallery({ reduce }: { reduce: boolean }) {
   );
 }
 
-export default function Home() {
+function Navigation({ ready, reduce }: { ready: boolean; reduce: boolean }) {
   const [active, setActive] = useState(-1);
   const [hovered, setHovered] = useState(-1);
   const [focused, setFocused] = useState(-1);
+
+  const { scrollY, scrollYProgress: pageProgress } = useScroll();
+  const boundaries = useRef<number[]>([]);
+  const bottom = useRef(Infinity);
+  const current = useRef(-1);
+  function highlight(y: number) {
+    const next =
+      y >= bottom.current
+        ? ids.length - 1
+        : boundaries.current.reduce(
+            (last, start, i) => (y >= start ? i : last),
+            -1,
+          );
+    if (next !== current.current) {
+      current.current = next;
+      setActive(next);
+    }
+  }
+  useMotionValueEvent(scrollY, "change", highlight);
+  useEffect(() => {
+    const sections = ids.map((id) => document.getElementById(id)!);
+    // Measure only when the layout changes, never inside the scroll callback.
+    function measure() {
+      const y = window.scrollY;
+      const anchor = innerHeight * 0.38;
+      boundaries.current = sections.map(
+        (el) => el.getBoundingClientRect().top + y - anchor,
+      );
+      bottom.current = document.documentElement.scrollHeight - innerHeight - 3;
+      highlight(y);
+    }
+    const observer = new ResizeObserver(measure);
+    for (const el of [...sections, document.body]) observer.observe(el);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  return (
+    <nav aria-label="Menu Pos Merapi" data-ready={ready}>
+      <motion.i style={{ scaleX: pageProgress }} />
+      {options.map((item, i) => {
+        const Icon = icons[i];
+        const showLabel = active === i || hovered === i || focused === i;
+        return (
+          <motion.a
+            key={item}
+            aria-label={item}
+            aria-current={active === i ? "location" : undefined}
+            aria-keyshortcuts={String(i + 1)}
+            onHoverStart={() => setHovered(i)}
+            onHoverEnd={() => setHovered(-1)}
+            onFocus={(event) => {
+              if (event.currentTarget.matches(":focus-visible")) setFocused(i);
+            }}
+            onBlur={() => setFocused(-1)}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            href={"#" + ids[i]}
+          >
+            <Icon />
+            <motion.span
+              initial={false}
+              aria-hidden="true"
+              animate={{
+                width: showLabel ? "auto" : 0,
+                opacity: showLabel ? 1 : 0,
+              }}
+              transition={{ duration: reduce ? 0 : 0.26, ease: "easeOut" }}
+            >
+              <span>{item}</span>
+            </motion.span>
+          </motion.a>
+        );
+      })}
+    </nav>
+  );
+}
+
+export default function Home() {
   const hero = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
@@ -332,7 +419,7 @@ export default function Home() {
   });
   const skyY = useTransform(scrollYProgress, [0, 1], ["0%", "23%"]);
   const fade = useTransform(scrollYProgress, [0, 0.45], [1, 0]);
-  const { scrollYProgress: pageProgress } = useScroll();
+
   const [unit, setUnit] = useState(0);
   const [sound, setSound] = useState(false);
   const [wide, setWide] = useState(false);
@@ -342,23 +429,17 @@ export default function Home() {
 
   useEffect(() => {
     setReady(true);
-    const sections = ids.map((id) => document.getElementById(id)!);
-    const update = () =>
-      setActive(
-        window.scrollY + innerHeight >=
-          document.documentElement.scrollHeight - 3
-          ? 4
-          : sections.reduce(
-              (last, section, i) =>
-                section.getBoundingClientRect().top <= innerHeight * 0.38
-                  ? i
-                  : last,
-              -1,
-            ),
-      );
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    // Pause sprite-sheet paints well outside the visible area.
+    const animations = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          entry.target.toggleAttribute("data-offscreen", !entry.isIntersecting);
+      },
+      { rootMargin: "180px 0px" },
+    );
+    document
+      .querySelectorAll(".world, #karakter, #cara-main")
+      .forEach((el) => animations.observe(el));
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) video.current?.pause();
     });
@@ -381,8 +462,7 @@ export default function Home() {
     window.addEventListener("keydown", shortcuts);
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      animations.disconnect();
       document.removeEventListener("fullscreenchange", sync);
       window.removeEventListener("keydown", shortcuts);
     };
@@ -465,44 +545,7 @@ export default function Home() {
             Gulir untuk menjelajah <ChevronsDown size={18} />
           </a>
         </div>
-        <nav aria-label="Menu Pos Merapi" data-ready={ready}>
-          <motion.i style={{ scaleX: pageProgress }} />
-          {options.map((item, i) => {
-            const Icon = icons[i];
-            const showLabel = active === i || hovered === i || focused === i;
-            return (
-              <motion.a
-                key={item}
-                aria-label={item}
-                aria-current={active === i ? "location" : undefined}
-                aria-keyshortcuts={String(i + 1)}
-                onHoverStart={() => setHovered(i)}
-                onHoverEnd={() => setHovered(-1)}
-                onFocus={(event) => {
-                  if (event.currentTarget.matches(":focus-visible"))
-                    setFocused(i);
-                }}
-                onBlur={() => setFocused(-1)}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.96 }}
-                href={"#" + ids[i]}
-              >
-                <Icon />
-                <motion.span
-                  initial={false}
-                  aria-hidden="true"
-                  animate={{
-                    width: showLabel ? "auto" : 0,
-                    opacity: showLabel ? 1 : 0,
-                  }}
-                  transition={{ duration: reduce ? 0 : 0.26, ease: "easeOut" }}
-                >
-                  <span>{item}</span>
-                </motion.span>
-              </motion.a>
-            );
-          })}
-        </nav>
+        <Navigation ready={ready} reduce={reduce} />
         <div className="chapters">
           <section id="karakter">
             <h2>Karakter</h2>
@@ -525,7 +568,9 @@ export default function Home() {
           <small>© Ambatron Rising</small>
         </div>
         <div className="footer-mark">
-          <div className="logo-crop"><Title /></div>
+          <div className="logo-crop">
+            <Title />
+          </div>
           {!reduce && <Embers />}
         </div>
       </footer>
@@ -588,19 +633,21 @@ function Guide() {
     setStep(index);
   }
 
+  const { scrollYProgress } = useScroll({
+    target: guide,
+    offset: ["start start", "end start"],
+  });
+  const visible = useInView(guide);
+  const automatic = useTransform(scrollYProgress, (v) =>
+    v > 0.33 ? 2 : v > 0.14 ? 1 : 0,
+  );
+  useMotionValueEvent(automatic, "change", (value) => {
+    if (!manual.current) setStep(value);
+  });
   useEffect(() => {
-    const section = guide.current!;
-    function followScroll() {
-      const rect = section.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > innerHeight) manual.current = false;
-      if (manual.current) return;
-      const progress = -rect.top / rect.height;
-      setStep(progress > 0.33 ? 2 : progress > 0.14 ? 1 : 0);
-    }
-    followScroll();
-    window.addEventListener("scroll", followScroll, { passive: true });
-    return () => window.removeEventListener("scroll", followScroll);
-  }, []);
+    if (!visible) manual.current = false;
+    if (!manual.current) setStep(automatic.get());
+  }, [visible, automatic]);
 
   return (
     <section id="cara-main" ref={guide} className="guide">
@@ -670,15 +717,23 @@ function Guide() {
                 {roster[step][5]} energi
               </span>
             </div>
-            <motion.div
-              key={step}
-              initial={{ x: 10, opacity: 0.3 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ duration: 0.2 }}
-            >
-              <h3>{current.title}</h3>
-              <p>{current.hint}</p>
-            </motion.div>
+            <div className="step-copy">
+              {steps.map(({ title, hint }, i) => (
+                <motion.div
+                  key={title}
+                  aria-hidden={step !== i}
+                  initial={false}
+                  animate={{
+                    x: step === i ? 0 : 10,
+                    opacity: step === i ? 1 : 0,
+                  }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <h3>{title}</h3>
+                  <p>{hint}</p>
+                </motion.div>
+              ))}
+            </div>
           </div>
           <div className="pager">
             <button
