@@ -1,0 +1,1563 @@
+@import "tailwindcss";
+@import "@fontsource/jersey-10/latin-400.css";
+
+@font-face {
+  font-family: Silkscreen;
+  src: url("/game/assets/assets/fonts/Silkscreen-Regular.ttf")
+    format("truetype");
+  font-display: swap;
+}
+.archive {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  gap: 4vw;
+}
+.portraits {
+  display: grid;
+  gap: 6px;
+}
+.portraits button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #101a29;
+  text-align: left;
+  padding: 4px 12px;
+  font: 16px Silkscreen;
+  border-left: 4px solid transparent;
+}
+.portraits button[aria-pressed="true"] {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: #202c3e;
+}
+.portraits span,
+.sprite {
+  display: block;
+  background-size: 400%;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+.portraits span {
+  width: 58px;
+  flex: none;
+}
+.stage {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 48% 1fr;
+  gap: 2vw;
+}
+.sprite {
+  width: 100%;
+  animation: idle 0.8s steps(4) infinite;
+  filter: drop-shadow(0 10px 6px #0008);
+}
+.stage h3 {
+  font: clamp(46px, 5vw, 88px)/0.95 "Jersey 10";
+  margin: 14px 0;
+}
+.stage p {
+  max-width: 350px;
+  font-size: 18px;
+  margin-bottom: 26px;
+}
+.stage small,
+.stage strong {
+  font: 16px Silkscreen;
+}
+@media (max-width: 800px) {
+  .archive {
+    display: flex;
+    flex-direction: column;
+  }
+  .portraits {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .portraits button {
+    display: block;
+    padding: 0;
+    font-size: 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+  }
+  .portraits span {
+    width: 100%;
+  }
+  .stage {
+    grid-template-columns: 40% 1fr;
+    min-height: 260px;
+  }
+  .stage small,
+  .stage strong {
+    font-size: 12px;
+  }
+  .stage p {
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .stage h3 {
+    font-size: 38px;
+  }
+}
+@media (max-width: 375px) {
+  .portraits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+:root {
+  --amber: #ffbd63;
+  --night: #0a101b;
+  --ink: #faf3df;
+}
+body {
+  background: var(--night);
+  color: var(--ink);
+  font-family: Silkscreen, monospace;
+}
+button,
+a {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover,
+button[aria-pressed="true"],
+small,
+li::marker {
+  color: var(--amber);
+}
+:focus-visible {
+  outline: 3px solid #79faff;
+  outline-offset: 5px;
+}
+.world {
+  height: 100svh;
+  min-height: 420px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.sky,
+.embers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sky {
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      #14102454,
+      transparent 40%,
+      #090d1c0d 65%,
+      #070b1aee 100%
+    ),
+    url(/game/assets/assets/images/arena/pos-merapi.webp) center top / 100% 100%;
+}
+.embers i {
+  position: absolute;
+  width: 3px;
+  height: 4px;
+  background: #ffdc76;
+  box-shadow: 0 0 6px #ff681c;
+}
+.hud {
+  display: flex;
+  position: absolute;
+  inset: 3.5% 3% auto;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 3;
+}
+.hud button,
+.location,
+.gallery-arrows button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background: #10172aeb;
+  box-shadow:
+    inset 0 0 0 2px #53627a,
+    0 3px #060915,
+    0 0 0 3px #0b1020;
+  width: 42px;
+  height: 42px;
+}
+.hud button:hover,
+.gallery-arrows button:hover,
+header button:hover {
+  color: var(--amber);
+  box-shadow: 0 0 0 3px var(--amber);
+}
+.location {
+  gap: 10px;
+  width: auto;
+  padding: 0 17px;
+  font-size: 15px;
+}
+.location svg {
+  color: var(--amber);
+}
+h1 {
+  position: absolute;
+  top: 5%;
+  width: min(47vw, 74svh);
+  left: 50%;
+  translate: -50% 0;
+  filter: drop-shadow(0 6px #151023) drop-shadow(0 0 12px #170a1dba);
+}
+.actor {
+  width: min(calc(var(--unit-size) * 1vw), calc(var(--unit-size) * 1.6svh));
+  position: absolute;
+  translate: -50% -94%;
+  aspect-ratio: 1;
+  display: block;
+  z-index: 1;
+}
+.actor:before {
+  content: "";
+  position: absolute;
+  bottom: 1%;
+  left: 18%;
+  width: 64%;
+  height: 10%;
+  background: #0509189e;
+  border-radius: 50%;
+  filter: blur(3px);
+}
+.figure {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background-size: 400%;
+  image-rendering: pixelated;
+  animation: idle 1.2s steps(4) infinite;
+  filter: drop-shadow(0 4px 1px #09101f99);
+}
+.unit0 .figure {
+  animation-duration: 1.9s;
+}
+.unit1 .figure,
+.unit3 .figure,
+.unit5 .figure {
+  animation-duration: 0.9s;
+}
+.unit4 .figure {
+  animation: shoot 2.4s steps(1) infinite;
+}
+.actor:is(:hover, :focus-visible) .figure {
+  filter: drop-shadow(0 0 9px #ffc461);
+}
+.bubble {
+  display: none;
+  position: absolute;
+  bottom: 105%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 7px 12px;
+  background: var(--ink);
+  color: #141525;
+  box-shadow: 0 3px #0a101b;
+  font-size: 15px;
+}
+.bubble:before {
+  content: "";
+  position: absolute;
+  left: 45%;
+  top: 100%;
+  border: 7px solid transparent;
+  border-top-color: var(--ink);
+}
+.actor:is(:hover, :focus-visible) .bubble {
+  display: block;
+}
+@keyframes idle {
+  to {
+    background-position: 133.333% 0;
+  }
+}
+@keyframes shoot {
+  0%,
+  85% {
+    background-position: 0 0;
+  }
+  28% {
+    background-position: 33.333% 0;
+  }
+  50% {
+    background-position: 66.666% 0;
+  }
+  59% {
+    background-position: 100% 0;
+  }
+}
+.shot {
+  position: absolute;
+  top: calc(77% - min(14vw, 22.4svh));
+  left: 33%;
+  width: 35%;
+  pointer-events: none;
+}
+.shot i {
+  display: block;
+  width: 8%;
+  height: 5px;
+  background: #ecffff;
+  box-shadow:
+    0 0 4px 2px #15dfff,
+    -8px 0 8px cyan;
+  animation: fire 2.4s linear infinite;
+}
+@keyframes fire {
+  0%,
+  49.99%,
+  66%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(1150%);
+  }
+}
+.launch {
+  position: absolute;
+  left: 50%;
+  top: 75%;
+  translate: -50% -50%;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  z-index: 2;
+}
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--amber);
+  color: #1a1420;
+  box-shadow:
+    inset 0 4px #ffe49b,
+    inset 0 -4px #ff9038,
+    0 6px #a23f1b,
+    0 10px #100f1c,
+    0 0 0 5px #100f1c;
+  padding: 0 1.4em;
+  height: 2.55em;
+  font: clamp(19px, 2vw, 34px) Silkscreen;
+  letter-spacing: 0.025em;
+}
+.play:hover {
+  background: #ffda84;
+}
+.launch > svg {
+  width: 38px;
+  height: 38px;
+  color: #ffe49b;
+  filter: drop-shadow(0 3px 0 #150d17);
+  animation: nudge 0.78s steps(4) infinite alternate;
+}
+.launch > svg:last-child {
+  animation-name: reverseNudge;
+}
+@keyframes nudge {
+  to {
+    transform: translateX(8px);
+  }
+}
+@keyframes reverseNudge {
+  to {
+    transform: translateX(-8px);
+  }
+}
+nav {
+  position: sticky;
+  top: 0;
+  height: var(--nav);
+  margin-top: calc(-1 * var(--nav));
+  background:
+    linear-gradient(#0a101be8, #0a101bfa),
+    url(/game/assets/assets/images/arena/pos-merapi.webp) center bottom/cover;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.8vw, 34px);
+  width: 100%;
+}
+nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 12px;
+  min-width: 44px;
+  transition: background 0.25s;
+
+  white-space: nowrap;
+  text-shadow: 0 3px 2px #000;
+  font-size: clamp(14px, 1.22vw, 22px);
+  min-height: 44px;
+}
+nav a > span {
+  overflow: hidden;
+}
+nav a > span > span {
+  display: block;
+  padding-left: 10px;
+}
+nav a[aria-current] {
+  background: #ffbd6317;
+  box-shadow: inset 0 -2px var(--amber);
+}
+nav svg {
+  color: #c1cbdc;
+  flex-shrink: 0;
+  transition: color 0.22s;
+  filter: drop-shadow(0 3px #10121f);
+}
+@media (max-width: 1050px) {
+  .hud button,
+  .location {
+    height: 36px;
+  }
+  .hud button {
+    width: 36px;
+  }
+  .location {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .launch > svg {
+    width: 28px;
+  }
+}
+@media (max-aspect-ratio: 6/5) {
+  .sky {
+    background-size: auto 100%;
+    background-position: 40% top;
+  }
+  h1 {
+    top: 14%;
+    width: min(76vw, 65svh);
+  }
+  .actor {
+    scale: 1.3;
+    transform-origin: center bottom;
+  }
+  .shot {
+    top: calc(77% - 18vw);
+  }
+  .launch {
+    top: 77%;
+  }
+}
+@media (max-width: 760px) {
+  .hud {
+    inset: 4% 5% auto;
+  }
+  .launch {
+    gap: 10px;
+  }
+  .bubble {
+    font-size: 10px;
+  }
+}
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  html {
+    --bottom-bar: calc(var(--nav) + env(safe-area-inset-bottom, 0px));
+    --top-bar: 0px;
+    scroll-padding-bottom: var(--bottom-bar);
+  }
+  footer {
+    padding-bottom: var(--bottom-bar);
+  }
+  nav {
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    height: var(--bottom-bar);
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+      env(safe-area-inset-left, 0px);
+    background-color: var(--night);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+  nav[data-ready="true"] {
+    position: fixed;
+  }
+  nav a {
+    height: 100%;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0 0 3px;
+    color: #d7dfef;
+    font:
+      700 clamp(11px, 3.2vw, 14px)/1.2 "Space Grotesk",
+      sans-serif;
+  }
+  nav a > span {
+    /* Keep labels visible regardless of Motion's desktop hover state. */
+    width: auto !important;
+    opacity: 1 !important;
+  }
+  nav a > span > span {
+    padding-left: 0;
+  }
+  nav svg {
+    width: 21px;
+    height: 21px;
+  }
+  nav a[aria-current] {
+    background: linear-gradient(#ffbd6326, transparent);
+    box-shadow: inset 0 3px var(--amber);
+  }
+
+  main .explore {
+    bottom: calc(var(--bottom-bar) + 2.6%);
+  }
+  main .world {
+    height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  main .hud {
+    top: max(4%, env(safe-area-inset-top, 0px));
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  h1 {
+    top: 14%;
+    width: min(92vw, 53svh);
+  }
+  .sky {
+    background-position: 39% top;
+  }
+  .actor {
+    scale: 1.55;
+  }
+  .unit0,
+  .unit1 {
+    scale: 1.8;
+  }
+  .unit2,
+  .unit3 {
+    margin-top: -7%;
+  }
+  .unit4,
+  .unit5 {
+    margin-top: -9%;
+  }
+  .shot {
+    top: calc(77% - 31vw);
+  }
+  .launch {
+    top: 77%;
+  }
+  .play {
+    font-size: 21px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  h1 {
+    top: 4%;
+    width: 35vw;
+  }
+
+  .launch {
+    top: 74%;
+  }
+  .launch > svg {
+    display: none;
+  }
+  .play {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .figure,
+  .sprite,
+  .launch > svg {
+    animation: none;
+  }
+  .shot {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .actor:is(:hover, :focus-visible) .bubble {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 3/4) {
+  .unit0 {
+    margin-left: -7%;
+  }
+  .unit1 {
+    margin-left: 7%;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .world {
+    min-height: 320px;
+  }
+  .play {
+    height: 2.2em;
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .play {
+    font-size: 17px;
+  }
+}
+:root {
+  --nav: clamp(68px, 9svh, 92px);
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--top-bar, var(--nav));
+  scrollbar-color: var(--amber) var(--night);
+}
+@supports selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: auto;
+  }
+  html::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  html::-webkit-scrollbar-track {
+    background: var(--night);
+  }
+  html::-webkit-scrollbar-thumb {
+    background: var(--amber);
+    border: 2px solid var(--night);
+    box-shadow:
+      inset 0 2px #ffe49b,
+      inset 0 -3px #b64420;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: #ffda84;
+  }
+}
+.explore {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(var(--nav) + 2.6%);
+  font-size: clamp(11px, 1vw, 16px);
+  text-shadow: 0 2px 4px #000;
+  white-space: nowrap;
+}
+.explore svg,
+nav a:is(:hover, :focus-visible, [aria-current]) svg,
+nav a:hover,
+nav a[aria-current],
+footer a:hover {
+  color: var(--amber);
+}
+nav i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--amber);
+  transform-origin: left;
+}
+.chapters {
+  overflow: clip;
+  background: var(--night);
+}
+section {
+  position: relative;
+  padding: clamp(65px, 8vw, 150px) 8vw;
+  isolation: isolate;
+}
+h2 {
+  font: clamp(64px, 9vw, 158px)/0.8 "Jersey 10";
+  text-transform: uppercase;
+  text-shadow: 0 6px #452c31;
+  letter-spacing: -0.015em;
+}
+section p,
+.stage p {
+  font:
+    500 clamp(16px, 1.4vw, 22px)/1.55 "Space Grotesk",
+    sans-serif;
+  color: #d4dae6;
+}
+#karakter {
+  background:
+    linear-gradient(102deg, #0a101b 30%, #111a30df 60%, #090d19e8),
+    url(/game/assets/assets/images/menu/roster-poster.webp) center 40% / cover;
+}
+#karakter h2 {
+  margin-bottom: 4vw;
+}
+.archive {
+  max-width: 1400px;
+  margin: auto;
+}
+.stage {
+  position: relative;
+}
+.stage:before {
+  content: "";
+  position: absolute;
+  inset: -5% 54% -5% 0;
+  transform: skew(-12deg);
+  background:
+    repeating-linear-gradient(0deg, #ffcf7336 0 2px, transparent 2px 6px),
+    linear-gradient(#ed7735, #913722);
+  z-index: -1;
+  clip-path: polygon(0 7%, 100% 0, 100% 92%, 0 100%);
+}
+.portraits button {
+  background: #111c2adc;
+  border-bottom: 1px solid #344154;
+}
+.stage strong {
+  color: var(--amber);
+}
+@media (max-width: 1000px) {
+  .portraits button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  section {
+    padding-inline: 6vw;
+  }
+}
+@media (max-width: 800px) {
+  :root {
+    --nav: 68px;
+  }
+  #karakter h2 {
+    margin-bottom: 32px;
+  }
+  .portraits button {
+    font-size: 0;
+  }
+  .stage {
+    gap: 7vw;
+    margin-top: 24px;
+  }
+  .stage:before {
+    inset: 5% 61% 5% 0;
+  }
+  .stage p {
+    margin-bottom: 10px;
+  }
+}
+@media (max-height: 680px) {
+  .explore {
+    display: none;
+  }
+  :root {
+    --nav: 56px;
+  }
+  .launch {
+    top: 75%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .board b {
+    animation: none;
+  }
+}
+
+.guide {
+  padding: clamp(52px, 6vw, 106px) 7vw;
+  background:
+    radial-gradient(ellipse at 18% 60%, #202e46, transparent 65%), #101827;
+}
+.lesson {
+  max-width: 1400px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 4vw, 74px) 5vw;
+}
+.lesson header {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 4vw;
+}
+.lesson h2 {
+  font-size: clamp(76px, 7.7vw, 124px);
+  flex: none;
+}
+
+.lesson p {
+  font-size: clamp(16px, 1.24vw, 20px);
+  line-height: 1.55;
+}
+.field {
+  background:
+    linear-gradient(transparent 26%, #0b152344 41%, #08122060),
+    url(/game/assets/assets/images/arena/pos-merapi.webp) center/100% 100%;
+  position: relative;
+  aspect-ratio: 1.29;
+  box-shadow:
+    0 0 0 2px #62718a,
+    0 0 0 6px #0a101b,
+    0 7px 0 6px #080c16;
+}
+.field:before,
+.field:after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--amber) 0 0) left top/26px 4px,
+    linear-gradient(var(--amber) 0 0) left top/4px 26px,
+    linear-gradient(var(--amber) 0 0) right top/26px 4px,
+    linear-gradient(var(--amber) 0 0) right top/4px 26px;
+  background-repeat: no-repeat;
+}
+.field:after {
+  transform: rotate(180deg);
+}
+.board {
+  position: absolute;
+  inset: 41% 3% 4%;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  background: #0a132459;
+  border: 1px solid #b8d6fd55;
+}
+.board span {
+  position: relative;
+  box-shadow: inset 0 0 0 1px #bedbff28;
+}
+.board span:nth-child(n + 19):nth-child(-n + 27) {
+  background: #ffb02b29;
+  border-block: 1px solid #ffce7673;
+}
+.board span[data-selected="true"] {
+  background: #ffba4759;
+  box-shadow:
+    inset 0 0 0 2px var(--amber),
+    0 0 16px #ffb13760;
+}
+.board b {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: 132%;
+  aspect-ratio: 1;
+  z-index: 1;
+  image-rendering: pixelated;
+  background-size: 400%;
+  animation: idle 1s steps(4) infinite;
+  filter: drop-shadow(0 3px 2px #000a);
+}
+.board i {
+  position: absolute;
+  bottom: 201%;
+  left: 50%;
+  translate: -50% 0;
+  border: clamp(7px, 0.85vw, 14px) solid transparent;
+  border-bottom: none;
+  border-top-color: #ffda70;
+  filter: drop-shadow(0 3px 0 #50230c);
+  animation: point 0.7s steps(4) alternate infinite;
+}
+@keyframes point {
+  to {
+    translate: -50% -5px;
+  }
+}
+.instructions {
+  min-width: 0;
+}
+.instructions ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.instructions li button {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  background: #1c293c;
+  border-bottom: 3px solid #44536a;
+  padding: 8px 0 10px;
+  font:
+    700 clamp(14px, 1.18vw, 19px) "Space Grotesk",
+    sans-serif;
+}
+.instructions button[aria-pressed="true"] {
+  background: linear-gradient(#513727, #2c2223);
+  border-color: var(--amber);
+  box-shadow: inset 0 0 0 1px #ffbd6380;
+}
+.instructions li span {
+  background-size: 400%;
+  width: clamp(52px, 5.5vw, 96px);
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+.instructions button[aria-pressed="true"] span {
+  animation: idle 1s steps(4) infinite;
+}
+.brief {
+  margin: clamp(22px, 2.2vw, 36px) 0 20px;
+}
+.phase,
+.phase span,
+.pager,
+.pager button {
+  display: flex;
+  align-items: center;
+}
+.phase,
+.pager {
+  justify-content: space-between;
+}
+.phase {
+  color: var(--amber);
+  font-size: clamp(12px, 1vw, 16px);
+}
+.phase span {
+  gap: 5px;
+  color: #ffda81;
+  font:
+    700 15px "Space Grotesk",
+    sans-serif;
+}
+.brief h3 {
+  font: clamp(34px, 3.4vw, 62px)/1 "Jersey 10";
+  margin: 9px 0;
+}
+.brief p {
+  min-height: 4.65em;
+  max-width: 46ch;
+}
+.pager {
+  gap: 10px;
+  justify-content: flex-end;
+}
+.pager button {
+  height: 44px;
+  justify-content: center;
+  width: 48px;
+  background: #202f45;
+  border-bottom: 3px solid #364963;
+}
+.pager button:disabled {
+  opacity: 0.44;
+  cursor: default;
+  color: #bec8d4;
+}
+.pager button:last-child {
+  background: var(--amber);
+  color: var(--night);
+  width: 142px;
+  gap: 10px;
+  border-color: #b4431c;
+  font-size: 15px;
+}
+.pager button:last-child:hover {
+  background: #ffdb8f;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board b,
+  .board i,
+  .instructions button[aria-pressed="true"] span {
+    animation: none;
+  }
+}
+@media (max-width: 900px) {
+  .guide {
+    padding: 54px 7vw 64px;
+  }
+  .lesson {
+    max-width: 580px;
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .lesson h2 {
+    font-size: clamp(58px, 11vw, 78px);
+  }
+  .lesson p {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .field {
+    aspect-ratio: 1.5;
+  }
+  .board i {
+    bottom: 230%;
+  }
+  .instructions ol {
+    gap: 10px;
+  }
+  .instructions li button {
+    background: transparent;
+    padding: 0 0 12px;
+    gap: 5px;
+    font-size: 15px;
+  }
+  .instructions li span {
+    width: clamp(52px, 15vw, 76px);
+  }
+  .instructions button[aria-pressed="true"] {
+    box-shadow: none;
+    background: linear-gradient(transparent, #ffba4715);
+  }
+  .brief {
+    margin: 30px 0 24px;
+  }
+  .brief h3 {
+    font-size: clamp(34px, 9vw, 48px);
+    margin: 12px 0;
+  }
+  .brief p {
+    min-height: 4.65em;
+    max-width: none;
+  }
+  .pager button {
+    height: 48px;
+  }
+  .pager button:last-child {
+    flex: 1;
+  }
+}
+#gameplay {
+  padding: clamp(46px, 5svh, 80px) 7vw clamp(62px, 6vw, 110px);
+  background:
+    linear-gradient(#080f1dd9, #080f1d96 50%, #080f1dfc),
+    url(/game/assets/assets/images/ambatron-outpost.webp) center 28% / cover;
+}
+.replay {
+  max-width: 1150px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 42px;
+}
+.replay h2,
+.gallery h2 {
+  font-size: clamp(64px, 7.7vw, 124px);
+}
+.replay .play {
+  font-size: 17px;
+}
+.monitor {
+  grid-column: 1/-1;
+  position: relative;
+  background: #060b15;
+  box-shadow:
+    0 0 0 5px #161f30,
+    0 0 0 7px #465265,
+    0 12px 0 7px #070b13,
+    0 22px 35px #0509158c;
+}
+.monitor video {
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 52svh;
+  object-fit: contain;
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: hidden;
+  background:
+    linear-gradient(#19112315, #030b2236 55%, #04081eac),
+    url(/game/assets/assets/images/arena/pos-merapi.webp) center 40% / cover;
+  display: grid;
+  place-items: center;
+}
+.duel {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent 0 3px, #050e202b 3px 4px);
+}
+.duel i {
+  position: absolute;
+  bottom: 6%;
+  height: 67%;
+  aspect-ratio: 1;
+  background-size: 400%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 7px 2px #050812ad);
+}
+.duel i:first-child {
+  left: 4%;
+  background-image: url(/game/assets/assets/images/characters/mas_faiz/shoot.png);
+  background-position: 66.666% 0;
+}
+.duel i:last-child {
+  right: 5%;
+  background-image: url(/game/assets/assets/images/characters/amba/red_helmet/walk.png);
+  background-position: 33.333% 0;
+}
+.watch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 6.4vw, 94px);
+  aspect-ratio: 1;
+  background: var(--amber);
+  color: var(--night);
+  box-shadow:
+    inset 0 4px #ffdf97,
+    0 5px #bd4c1c,
+    0 0 0 5px #0a101b,
+    0 10px #0a101b;
+  transition: transform 0.2s;
+}
+.cover:hover .watch {
+  transform: scale(1.08);
+  background: #ffda85;
+}
+.duration {
+  position: absolute;
+  bottom: 5%;
+  right: 2%;
+  padding: 4px 10px;
+  background: #050a19d9;
+  font-size: 14px;
+  color: var(--ink);
+}
+.chapters-list {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.chapters-list button {
+  text-align: left;
+  padding: 16px 0 4px;
+  border-top: 3px solid #51607a;
+  font:
+    700 clamp(16px, 1.4vw, 21px) "Space Grotesk",
+    sans-serif;
+}
+.chapters-list span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 14px Silkscreen;
+  color: var(--amber);
+  margin-bottom: 8px;
+}
+.chapters-list button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--amber);
+}
+#galeri {
+  padding: 0;
+  background: #0b1220;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  min-height: clamp(570px, 49vw, 920px);
+  align-content: center;
+  gap: clamp(28px, 3vw, 60px);
+  padding: 5vw 7vw;
+  position: relative;
+  isolation: isolate;
+}
+.gallery h2,
+.gallery-info,
+.gallery-arrows {
+  grid-column: 1;
+  position: relative;
+  width: fit-content;
+}
+.film {
+  position: absolute;
+  inset: 0 0 0 18%;
+  overflow: hidden;
+  z-index: -1;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.film:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #0b1220, #0b1220cd 16%, transparent 51%),
+    linear-gradient(0deg, #0b1220a6, transparent 30%);
+}
+.film > div {
+  position: absolute;
+  inset: -4% 0;
+  display: grid;
+  grid-template: 100% / 100%;
+}
+.film > div > div {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.film img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.art-title span {
+  font-size: 16px;
+  color: var(--amber);
+}
+.art-title h3 {
+  font: clamp(38px, 4.2vw, 76px)/1 "Jersey 10";
+  margin: 8px 0 30px;
+  text-shadow: 0 4px 0 #080e1b;
+}
+.thumbnails,
+.gallery-arrows {
+  display: flex;
+  gap: 14px;
+}
+.thumbnails button {
+  width: clamp(86px, 8.4vw, 148px);
+  aspect-ratio: 1.55;
+  opacity: 0.65;
+  border: 2px solid #54617b;
+  transition: opacity 0.24s;
+}
+.thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumbnails button:is(:hover, [aria-pressed="true"]) {
+  opacity: 1;
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px #080e1b;
+}
+.gallery-arrows button {
+  height: 46px;
+  width: 48px;
+}
+@media (max-width: 900px) {
+  .replay {
+    max-width: 620px;
+    row-gap: 32px;
+  }
+  .replay h2,
+  .gallery h2 {
+    font-size: clamp(48px, 12vw, 78px);
+  }
+  .replay .play {
+    font-size: 12px;
+    padding: 0 12px;
+    height: 38px;
+    gap: 6px;
+  }
+  .replay .play svg {
+    width: 14px;
+  }
+  .monitor video {
+    max-height: none;
+  }
+  .monitor {
+    box-shadow:
+      0 0 0 3px #161f30,
+      0 0 0 5px #465265,
+      0 7px 0 5px #070b13;
+  }
+  .chapters-list {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 16px;
+  }
+  .chapters-list button {
+    padding-top: 10px;
+    font-size: 15px;
+    border-top-width: 2px;
+  }
+  .chapters-list span {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .duration {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  .watch svg {
+    width: 22px;
+  }
+  .gallery {
+    min-height: 0;
+    padding: 50px 0 60px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 26px 0;
+  }
+  .gallery h2 {
+    margin-left: 7vw;
+  }
+  .gallery-arrows {
+    grid-area: 1/2;
+    margin-right: 7vw;
+  }
+  .gallery-arrows button {
+    width: 42px;
+    height: 42px;
+  }
+  .film {
+    position: relative;
+    inset: auto;
+    grid-area: 2/1/3/-1;
+    aspect-ratio: 1.5;
+    width: 100%;
+  }
+  .film:after {
+    background: linear-gradient(0deg, #0b122077, transparent 25%);
+  }
+  .gallery-info {
+    grid-column: 1/-1;
+    width: auto;
+    margin: 0 7vw;
+  }
+  .art-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .art-title h3 {
+    order: -1;
+    margin: 0;
+    font-size: clamp(30px, 8.6vw, 46px);
+  }
+  .art-title span {
+    font-size: 12px;
+  }
+  .thumbnails {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .thumbnails button {
+    width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .replay .play svg {
+    display: none;
+  }
+  .replay h2 {
+    font-size: 43px;
+  }
+  .chapters-list button {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover:hover .watch {
+    transform: none;
+  }
+}
+
+.credits {
+  text-align: center;
+  padding: clamp(64px, 6vw, 112px) 6vw clamp(48px, 4vw, 82px);
+  background: #0a101b;
+}
+.credits::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#080f1de8, transparent 41%, #080f1d66 68%, #080e1b 99%),
+    linear-gradient(
+      90deg,
+      #080f1df7 0%,
+      #0a1122e6 24%,
+      #080e1b33 48%,
+      #080e1b33 52%,
+      #0a1122e6 76%,
+      #080f1df7 100%
+    ),
+    url(/game/assets/assets/images/arena/pos-merapi.webp) center 51% / cover;
+}
+.credits h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2vw;
+  font-size: clamp(64px, 7vw, 120px);
+}
+.credits h2::before,
+.credits h2::after {
+  content: "";
+  width: 0.85em;
+  height: 0.34em;
+  background:
+    linear-gradient(var(--amber) 0 0) right top/100% 20%,
+    linear-gradient(var(--amber) 0 0) right center/77% 20%,
+    linear-gradient(var(--amber) 0 0) right bottom/54% 20%;
+  background-repeat: no-repeat;
+}
+.credits h2::after {
+  transform: scaleX(-1);
+}
+.players {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1260px;
+  gap: 9vw;
+  margin: clamp(50px, 5vw, 88px) auto 16px;
+}
+.player {
+  --color: var(--amber);
+  text-align: left;
+}
+.player:last-child {
+  --color: #74e6fc;
+  text-align: right;
+}
+.player-meter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--color);
+  font: clamp(30px, 2.7vw, 48px)/1 "Jersey 10";
+}
+.player-meter i {
+  width: 48%;
+  height: 10px;
+  transform-origin: left;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color) 0 calc(10% - 3px),
+    transparent calc(10% - 3px) 10%
+  );
+}
+.player:last-child .player-meter {
+  flex-direction: row-reverse;
+}
+.player:last-child .player-meter i {
+  transform-origin: right;
+}
+.player h3 {
+  font: clamp(36px, 3.65vw, 66px)/0.94 "Jersey 10";
+  margin: 10px 0 0;
+  text-shadow: 0 4px #090f1c;
+}
+footer {
+  overflow-x: clip;
+  background: #080e1b;
+}
+.footer-line {
+  border-top: 2px solid #253045;
+  padding: clamp(28px, 3vw, 50px) 0;
+  margin-inline: 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-line a,
+.footer-line small {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(12px, 1.15vw, 19px);
+  color: #c9d2df;
+}
+.footer-line a:hover,
+.footer-line svg {
+  color: var(--amber);
+}
+.footer-line a {
+  min-height: 44px;
+}
+.footer-mark {
+  position: relative;
+  width: 96%;
+  margin: auto;
+}
+.logo-crop {
+  position: relative;
+  aspect-ratio: 75/18.5;
+  overflow: hidden;
+}
+.logo-crop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 55%, #090b1626 71%, #080c19a8 92%, #060915ed 100%);
+}
+.footer-mark svg {
+  display: block;
+  width: 100%;
+}
+@media (max-width: 1000px) {
+  .credits {
+    padding-inline: 5vw;
+  }
+  .player h3 {
+    font-size: clamp(31px, 3.9vw, 40px);
+  }
+}
+@media (max-width: 800px) {
+  .credits {
+    padding: 58px 6vw 40px;
+  }
+  .credits::before {
+    background:
+      linear-gradient(#080e1be0, #080e1bb5 42%, #080e1bd6 72%, #080e1b),
+      url(/game/assets/assets/images/arena/pos-merapi.webp) 43% center/cover;
+  }
+  .credits h2 {
+    font-size: clamp(38px, 9.5vw, 68px);
+  }
+  .players {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin: 40px auto 8px;
+    max-width: 500px;
+  }
+  .player-meter i {
+    height: 8px;
+  }
+  .player h3 {
+    font-size: clamp(30px, 8vw, 44px);
+    margin: 6px 0 0;
+  }
+  .footer-line {
+    padding: 18px 0;
+    margin-inline: 6%;
+  }
+  .footer-line a,
+  .footer-line small {
+    font:
+      700 clamp(12px, 3.4vw, 16px) "Space Grotesk",
+      sans-serif;
+    gap: 5px;
+  }
+  .footer-mark {
+    width: 99%;
+  }
+}
+

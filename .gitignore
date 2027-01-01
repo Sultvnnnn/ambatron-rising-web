@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+.vercel/
+*.log
+/desktop.jpg
+/mobile.jpg
+/play.jpg
